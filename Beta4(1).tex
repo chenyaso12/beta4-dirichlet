@@ -1,0 +1,478 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% Run XeLaTeX twice. No external figures, style files or BibTeX database.
+% 可用思源宋体的 Noto CJK 版本，或完整 TeX Live 自带的 Fandol 字体。
+\documentclass[11pt,a4paper]{article}
+\usepackage[no-math]{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[left=25mm,right=25mm,top=26mm,bottom=25mm,headheight=17pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage{booktabs,xcolor,fancyhdr,titlesec}
+\usepackage[unicode,colorlinks=true,bookmarksnumbered=true]{hyperref}
+\IfFontExistsTF{Noto Serif CJK SC}{
+  \setmainfont{Noto Serif CJK SC}[ItalicFont={Noto Serif CJK SC}]
+  \setsansfont{Noto Sans CJK SC}
+}{
+  \setmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+  \setsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+}
+\newfontfamily\latin{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.8pt
+\definecolor{ink}{HTML}{142D43}
+\definecolor{accent}{HTML}{155B68}
+\definecolor{quiet}{HTML}{4C5F6A}
+\hypersetup{pdftitle={狄利克雷 β(4) 的无理性及其与 π 的代数独立性},
+  pdfsubject={四条普通路径和一个四叶覆盖},linkcolor=accent,urlcolor=accent,citecolor=accent}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt plus 0.5pt}
+\linespread{1.23}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{quiet}狄利克雷 $\beta(4)$ 的无理性及其与 $\pi$ 的代数独立性}
+\fancyhead[R]{\small\sffamily\color{accent}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\latin\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\Large}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{7pt}
+\titleformat{\subsection}{\sffamily\bfseries\color{ink}\large}{\thesubsection}{0.65em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\newtheoremstyle{zh}{6pt}{5pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.65em}{}
+\theoremstyle{zh}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem*{inputthm}{路径关系传送定理}
+\renewcommand{\proofname}{\normalfont\sffamily\bfseries 证明}
+\renewcommand{\refname}{参考文献}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Qbar}{\overline{\mathbb Q}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathop{}\!\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\wind}{\operatorname{wind}}
+\newcommand{\coeff}[1]{[{#1}]}
+\newcommand{\kw}[1]{\par\noindent{\sffamily\bfseries\color{ink}#1}\quad}
+\newcommand{\src}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/#1.lean}{\texttt{#2}}}
+\newcommand{\ghroot}{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\sffamily\bfseries\color{ink}\huge
+  狄利克雷 $\boldsymbol{\beta(4)}$ 的无理性及其与 $\boldsymbol{\pi}$ 的代数独立性\par}
+  \vspace{5pt}
+  {\sffamily\color{accent}\large 四条普通路径与一个四叶覆盖\par}
+\end{center}
+\vspace{3pt}
+\begin{list}{}{\setlength{\leftmargin}{1.4em}\setlength{\rightmargin}{1.4em}}
+\item[]\small
+{\sffamily\bfseries\color{accent}摘要}\quad
+在去掉 $0,1$ 的复直线上，选取四条从 $-\ii$ 到 $\ii$ 的路径。用整数权
+$(-1,9,9,-1)$ 消去绕角的一至三次矩，所得四重迭代积分等于 $-32\ii\beta(4)$。%
+一个四叶覆盖检出伽罗瓦作用在二次词上的奇性，进而使四阶积分的归一化变化量%
+模 $64$ 等于 $32$。由普通路径比较矩阵的关系传送定理，这个积分值不属于
+$\Q(\ii)$。再考察同一作用的各次幂，即得 $\pi$ 与 $\beta(4)$ 的代数独立性。
+\end{list}
+\section{主结果与证明思路}
+狄利克雷贝塔函数在 $4$ 处的值为绝对收敛的实级数
+\begin{equation}\label{eq:beta}
+ b=\beta(4):=\sum_{m=0}^{\infty}\frac{(-1)^m}{(2m+1)^4}
+ =1-\frac1{3^4}+\frac1{5^4}-\frac1{7^4}+\cdots .
+\end{equation}
+\begin{theorem}\label{thm:main}
+实数 $b$ 无理。若 $F\in\Qbar[U,V]$ 且 $F(\pi,b)=0$，则 $F=0$。%
+特别地，$b$ 是超越数。
+\end{theorem}
+
+\kw{证明思路}
+令 $K=\Q(\ii)$，$T=2\pi\ii$。设 $P$ 是路径的比较矩阵，$v$ 是四条路径的加权整数列。%
+我们将证明，矩阵条目的线性式 $L(M)=(Mv)_{0001}$ 满足
+\[
+ L(P)=-32\ii b,\qquad
+ L(PR)-L(P)=\frac{T^4}{384}\,e(\Lambda),\qquad
+ \Lambda\in 32+64\Z_2 .
+\]
+这里 $R$ 来自固定所有单位根的一个伽罗瓦元素，$e$ 是 $\Z_2$ 到 $\C$ 的抽象嵌入。%
+第~\ref{sec:transfer} 节引用的关系传送定理保证，若 $L(P)$ 属于 $K$，则 $L(PR)=L(P)$。%
+右边的非零变化量排除了这种可能。因此，只需作一次变换即可证明无理性。%
+进一步，$R$ 为幺幂矩阵，由各次幂得到的像有无穷多个，而一次周期保持不变。
+
+\kw{权重的由来}
+在四个节点 $-3,-1,1,3$ 上用三次插值求原点的函数值。由对称性，%
+两端的权相同，中间的权也相同。常数项和二次项确定这两个权，得到
+\[
+ 16\,h(0)=-h(-3)+9h(-1)+9h(1)-h(3)\qquad(\deg h\le3).
+\]
+下文把四个节点乘以 $\pi$ 作为路径的转角。同一组整数权在解析计算中消去一至三次项，%
+在二进计算中则保留二次词系数的奇偶信息。
+
+\kw{相关工作}
+Goel \cite{goel} 的预印本给出包含本结论的狄利克雷 $L$ 值代数独立性定理。%
+文献 \cite{twin} 使用从 $-1$ 到 $\ii$ 的普通路径研究偶阶贝塔值与奇阶泽塔值，%
+文献 \cite{li} 还同时处理一族伽马值。本文专论四阶情形，给出从四叶覆盖到模 $64$
+同余的直接计算。主要的外部输入是文献 \cite{oai} 中针对路径比较矩阵的定理。%
+本文不要求任何其他贝塔值的无理性，也不涉及无理性指数的估计。
+
+\newpage
+\section{四条路径的加权积分}\label{sec:analysis}
+在 $V=\mathbb A^1_K\setminus\{0,1\}$ 上取
+\[
+ x=-\ii,\qquad y=\ii,\qquad
+ \omega_0=\frac{\dd z}{z},\qquad \omega_1=\frac{\dd z}{z-1}.
+\]
+对分段光滑路径 $\gamma$，以 $\gamma_{\le z}$ 和 $\gamma_{\ge z}$ 表示沿参数在当前位置分出的前段与后段。对 $a\in\{0,1\}$ 及词 $w$，令 $H_\varnothing(\gamma)=1$，
+$H_{aw}(\gamma)=\int_\gamma H_w(\gamma_{\le z})\,\omega_a(z)$。%
+词首字母最后积分，路径乘积 $pq$ 指先走 $q$ 再走 $p$。%
+将各词坐标合成非交换级数 $H$。在路径拼接处分割积分单纯形，得到 $H(pq)=H(p)H(q)$。%
+这些积分只依赖定端同伦类。事实上，在万有覆盖上用词长归纳，%
+若短词的积分已是全纯函数，则它乘以 $\omega_a$ 是单连通黎曼面上的全纯微分，%
+因而有唯一在指定起点取零的原函数。由积分次序得
+\begin{equation}\label{eq:tail}
+ H_{0^k1}(\gamma)=\frac1{k!}\int_\gamma
+ \left(\int_{\gamma_{\ge z}}\omega_0\right)^{\!k}\omega_1(z).
+\end{equation}
+事实上，固定最先积分的位置后，余下 $k$ 个相同形式在有序单纯形上的积分%
+等于其在立方体上积分的 $1/k!$。
+
+对 $0<r<1$，令 $p_j$ 从 $-\ii$ 沿半径走到 $-\ii r$，绕原点转过有向角
+$\theta_j=(2j-3)\pi$，再从 $\ii r$ 沿半径走到 $\ii$，其中 $0\le j\le3$。%
+记 $A$ 为从 $\ii$ 沿半径入内、逆时针绕零一周后原路返回的圈。%
+消去往返段可知 $p_{j+1}=A p_j$，且 $H_0(p_j)=\ii\theta_j$。
+
+\begin{lemma}\label{lem:analytic}
+若 $(\lambda_0,\lambda_1,\lambda_2,\lambda_3)=(-1,9,9,-1)$，则
+\begin{equation}\label{eq:weighted}
+                 \sum_{j=0}^{3}\lambda_j H_{0001}(p_j)=-32\ii b .
+\end{equation}
+\end{lemma}
+\begin{proof}
+权重满足 $\sum_j\lambda_j=16$ 以及 $\sum_j\lambda_j\theta_j^k=0$（$1\le k\le3$）。%
+奇次矩因对称性为零，二次矩由 $-9+9+9-9=0$ 得到。%
+在入径 $z=-\ii t$ 和出径 $z=\ii t$ 上，式 \eqref{eq:tail} 的内积分分别为
+$-\log t+\ii\theta_j$ 与 $-\log t$。故入径上满足
+\[
+ \sum_j\lambda_j(-\log t+\ii\theta_j)^3=16(-\log t)^3.
+\]
+小圆弧上 $|\omega_1|\le|\dd z|/(1-r)$，%
+且余段的 $\omega_0$ 积分的模至多为 $|\log r|+3\pi$，故该段贡献也为 $O(r(1+|\log r|)^3)$。改变 $r$ 不改变同伦类。%
+令 $r\downarrow0$，注意入径方向为 $1$ 至 $r$，有
+\begin{align*}
+ \sum_j\lambda_j H_{0001}(p_j)
+ &=\frac{16}{6}\int_0^1(-\log t)^3
+      \left(\frac{-\ii}{1-\ii t}-\frac{\ii}{1+\ii t}\right)\dd t\\
+ &=-\frac{32\ii}{6}\int_0^1\frac{(-\log t)^3}{1+t^2}\dd t .
+\end{align*}
+以 $t=\ee^{-u}$ 代换得 $\int_0^1t^{2m}(-\log t)^3\dd t=6/(2m+1)^4$。%
+这些积分的总和有限，故可将 $(1+t^2)^{-1}$ 的几何级数逐项积分，得到 \eqref{eq:weighted}。
+\end{proof}
+
+\newpage
+\section{比较矩阵与关系传送}\label{sec:transfer}
+\kw{路径的整坐标}
+令 $\Gamma=\pi_1(V(\C),y)$，$I$ 为群环 $\Z[\Gamma]$ 的增广理想，即把每个群元都送到
+$1$ 的环同态的核。取 $p_0$ 为参考路径。每条从 $x$ 到 $y$ 的路径都唯一写成
+$g p_0$（按同伦类），其中 $g\in\Gamma$。考虑自由模
+\[
+ \mathcal B=(\Z[\Gamma]/I^5)\,p_0 .
+\]
+取圈 $E$ 从 $\ii$ 沿第一象限内的弧走近 $1$，正绕 $1$ 一周再原路返回，%
+使去程上的 $\log z$ 取主支。设 $X=A-1$，$Y=E-1$。
+$A,E$ 绕 $0,1$ 的绕数向量分别为 $(1,0),(0,1)$。
+
+群 $\Gamma$ 是秩二自由群。对任意自由生成元 $g_0,g_1$，令 $g_a\mapsto 1+Z_a$，%
+逆元映为截至四次的几何级数。反向令 $Z_a\mapsto g_a-1$，即得群环模 $I^5$
+与截断非交换多项式环的互逆同构。由于 $X,Y$ 在 $I/I^2$ 中给出整基，%
+它们的长度 $k$ 的词在 $I^k/I^{k+1}$ 上给出张量幂基。因此 $X,Y$ 的长度至多%
+四的词乘以 $p_0$ 给出 $\mathcal B$ 的整基，共 $1+2+4+8+16=31$ 个。%
+记路径的坐标列为 $B(\gamma)$，圈的截断展开记为 $M(g)$。
+
+\kw{比较矩阵}
+把 $H$ 截至四次。由于每个 $H(g)-1$ 的常数项为零，乘积规则使 $H$ 线性下降到
+$\mathcal B$，定义矩阵 $P$，使
+\begin{equation}\label{eq:betti}
+ P B(\gamma)=H(\gamma),\qquad
+ v=\sum_{j=0}^3\lambda_j B(p_j),\qquad L(P)=(Pv)_{0001}=-32\ii b .
+\end{equation}
+按词长排列时，$P$ 为分块下三角矩阵，对角块为 $T^k\mathrm{Id}$，因为 $A,E$ 的一次积分矩阵是
+$T\mathrm{Id}$，故 $P$ 可逆。
+\kw{预有限路径}
+记 $\widehat\Gamma$ 为 $\Gamma$ 的全部有限商的逆极限。普通圈在其中稠密，
+$\widehat\Gamma p_0$ 给出从 $x$ 到 $y$ 的预有限路径。模 $2^h$ 后，截断展开取值于%
+常数项为 $1$ 的有限单位群，因而延拓到 $\widehat\Gamma$。对 $h$ 取逆极限，得到%
+连续的二进坐标 $M_2,B_2$，满足 $B_2(g\gamma)=M_2(g)B_2(\gamma)$。这里把路径列视为%
+截断多项式乘以 $p_0$，乘法使用群环的左作用。
+
+\begin{inputthm}[文献 \cite{oai} 的路径特例]
+令 $G_K=\Gal(\Qbar/K)$。对 $\tau\in G_K$，路径 $\gamma^\tau$ 的传送由 $\tau$
+在有限平展覆盖的两端纤维上共轭得到。具体地，在每个定义于 $K$ 的有限平展覆盖上，%
+若 $\gamma$ 的传送为 $u\mapsto u'$，则 $\gamma^\tau$ 把 $\tau u$ 送到 $\tau u'$。
+此作用与拼接相容，且存在连续表示
+$\rho_2:G_K\to\mathrm{GL}_{31}(\Z_2)$，使
+$B_2(\gamma^\tau)=\rho_2(\tau)B(\gamma)$。%
+固定域嵌入 $e:\Q_2\hookrightarrow\C$。对每个以矩阵条目为变量的 $K$ 系数多项式 $f$，
+\begin{equation}\label{eq:transfer}
+                 f(P)=0\quad\Longrightarrow\quad
+                 f\bigl(Pe(\rho_2(\tau))\bigr)=0 .
+\end{equation}
+\end{inputthm}
+
+\kw{适用条件}
+$K=\Q+\ii\Q$ 在 $\C$ 内稠密，$V$ 可取穿孔直线的恒等覆盖，$x,y$ 均为普通 $K$ 点。%
+部分分式分解表明 $\omega_0,\omega_1$ 的类构成一阶代数 de Rham 上同调的基，%
+因为除简单极部外的各项均为恰当微分，且导数的留数为零。%
+整基变换 $S$ 将 $P,\rho_2$ 换成 $PS,S^{-1}\rho_2 S$，故 \eqref{eq:transfer} 保持成立。%
+附录列出所引定理的精确出处。由于 $\Q_2$ 的势为连续统，而 $\C$ 在 $\Q$ 上的超越次数也为连续统，%
+可先映射超越基再延拓得到 $e$。该嵌入仅逐项用于二进坐标，无需连续性。
+
+\newpage
+\section{四叶覆盖检出的奇性}\label{sec:cover}
+\subsection{固定单位根的交换子}
+取 $w=\exp(T/8)$，于是 $w^2=\ii$。分圆域 $\Q(w)$ 上的两个自同构
+$w\mapsto w^3,w\mapsto w^5$ 分别延拓为 $\Qbar$ 的自同构 $c,t$。令
+\[
+              \sigma=(ct)^{-1}(tc),\qquad \alpha^2=1-\ii .
+\]
+每个有限单位根群上的幂作用可交换，故 $\sigma$ 固定所有单位根，特别地
+$\sigma\in G_K$。又 $t(w)=-w$，$t(\alpha)=\pm\alpha$，而
+$c(\alpha)=\pm w\alpha$，因为 $1+\ii=\ii(1-\ii)$。所以
+$tc(\alpha)=-ct(\alpha)$，即 $\sigma(\alpha)=-\alpha$。
+
+\begin{lemma}\label{lem:wind}
+记 $\wind_a$ 为围绕 $a$ 的绕数及其在 $\widehat\Gamma$ 上到 $\Z_2$ 的连续延拓。
+对任一终点圈 $g$，$g^\sigma g^{-1}$ 的两个二进绕数均为零。对
+$C_j=p_j^\sigma p_j^{-1}$ 也成立，特别地 $D=A^\sigma A^{-1}$ 与全部 $C_j$
+的截断展开均无一次项。
+\end{lemma}
+\begin{proof}
+取 $N=2^h$，考虑 $u^N=f(z)$，其中 $f=z$ 或 $1-z$。沿圈的提升终值与初值%
+之比为 $\exp(T\wind_a(g)/N)$，其中 $a=0$ 或 $1$。沿 $p_j$ 的相应比值的
+$N$ 次方分别为 $-1$ 和 $(1-\ii)/(1+\ii)=-\ii$。这些比值全是单位根，%
+且与所选初始根无关。由纤维共轭，作用前后比值相同。故差圈的绕数模每个
+$2^h$ 都为零。两个绕数正是 $X,Y$ 的一次系数，结论由连续延拓成立。
+\end{proof}
+
+\subsection{二次词的系数}
+考虑四叶覆盖 $r^2=z,\ s^2=1-r$。两次首一扩张均为有限平展扩张，因为
+$r$ 及 $s$ 是单位，后者由 $(1-r)(1+r)=1-z$ 得到。选 $s_j^2=1-(-1)^j w$
+（$j=0,1$），以 $(j,k)\in\F_2^2$ 标记 $y$ 上的点
+$\big((-1)^j w,(-1)^k s_j\big)$。沿圈 $g$ 延拓时，第一层的两根被保持或交换。%
+每个第一层根上的两点之间只差一个符号，符号改变量是 $j$ 的仿射函数，故置换形如
+\[
+      (j,k)\longmapsto (j+u_g,\ k+v_gj+h_g).
+\]
+第一层换根给 $u_g=\wind_0(g)\bmod2$。两支的根之积是 $1-z$ 的平方根，%
+其符号变化给 $v_g=\wind_1(g)\bmod2$。令 $q_g=h_g+u_gv_g$。%
+按右边先作用的约定，$u,v$ 在复合下相加，而 $h_{g l}=h_g+h_l+v_g u_l$，故
+\begin{equation}\label{eq:cocycle}
+ q_{g l}=q_g+q_l+u_gv_l .
+\end{equation}
+这个公式同样适用于 $\sigma$ 的纤维置换。它固定 $w$ 且使 $s_0s_1$ 变号，%
+故 $(u_\sigma,v_\sigma)=(0,1)$，而 $(u_A,v_A)=(1,0)$。由 \eqref{eq:cocycle}，%
+交换子 $\sigma A\sigma^{-1}A^{-1}$ 在纤维上的 $q$ 值为
+$u_\sigma v_A+u_Av_\sigma=1$，即 $q_D=1$。
+
+另一方面，直接相乘给出
+\[
+ \coeff{XY}M_2(g l)=\coeff{XY}M_2(g)+\coeff{XY}M_2(l)
+        +\bigl(\coeff{X}M_2(g)\bigr)\bigl(\coeff{Y}M_2(l)\bigr).
+\]
+模 $2$ 后交叉项正是 $u_gv_l$。因此 $\coeff{XY}M_2(g)\bmod2$ 与 $q_g$ 之差%
+是到 $\F_2$ 的连续加性特征，在普通圈上经两个绕数分解，继而由稠密性在预有限圈上也成立。%
+由引理~\ref{lem:wind} 得
+\begin{equation}\label{eq:odd}
+                  a:=\coeff{XY}M_2(D)\equiv1\pmod{2}.
+\end{equation}
+
+\newpage
+\section{从二次词到四阶积分}\label{sec:projection}
+\kw{三个词的系数}
+用 $[w]$ 表示取词 $w$ 的系数。对 $g\in\widehat\Gamma$，置 $U_g=M_2(g)|_{Y=0}$，另记
+\[
+ Q_g=\sum_{k=0}^3\bigl(\coeff{X^kY}M_2(g)\bigr)X^k\pmod{X^4}.
+\]
+分割单词 $X^kY$，可得 $Q_{gl}=Q_g+U_gQ_l$。由于纯 $X$ 展开的乘法群是交换群，%
+且 $A,E$ 在阿贝尔化中给出基，$U_g$ 在普通圈上等于
+$(1+X)^{\wind_0(g)}$。此式按二进连续性延拓，各次系数为连续的二项式函数。%
+若 $g$ 的两个绕数均为零，则 $U_g=1$ 且 $Q_g$ 的常数项为零。此时写
+\[
+       Q_g=x_gX+y_gX^2+z_gX^3,\qquad S_g=124x_g+480y_g+384z_g .
+\]
+
+\begin{prop}\label{prop:score}
+若 $g$ 的两个二进绕数均为零，$\gamma$ 是从 $x$ 到 $y$ 的普通路径，则
+\begin{equation}\label{eq:score}
+ \left(P\left(e(B_2(g\gamma))-B(\gamma)\right)\right)_{0001}
+   =\frac{T^4}{384}\,e(S_g).
+\end{equation}
+\end{prop}
+\begin{proof}
+在 $\C[s]/(s^4)$ 上定义矩阵
+\[
+ \Phi(F)=
+ \begin{pmatrix}
+ \displaystyle\sum_{k=0}^3 F_{0^k}s^k&
+ \displaystyle\sum_{k=0}^3 F_{0^k1}s^k\\
+ 0& F_\varnothing
+ \end{pmatrix}.
+\]
+按词的所有分割相乘可知 $\Phi$ 是截断代数同态。由 $H_{0^k}(A)=T^k/k!$，得
+$\Phi(H(A))_{11}=\exp(Ts)$。对 $E$，内积分为 $\log\ii-\log z$，%
+其中 $\log\ii=T/4$。由式 \eqref{eq:tail}，去返两段抵消，在 $1$ 处取留数得
+\[
+ H_{0^k1}(E)=\frac{T}{k!}(T/4)^k,\qquad
+ \Phi(H(E)-1)=\begin{pmatrix}0&T\exp(Ts/4)\\0&0\end{pmatrix}.
+\]
+记 $\Psi$ 为把 $X,Y$ 分别代为 $H(A)-1,H(E)-1$ 的代数同态。对普通圈 $l$，
+$P B(l\gamma)=\Psi(M(l))H(\gamma)$，且普通圈展开张成整个截断代数。
+因此可将此线性恒等式应用于 $e(M_2(g))-1$，得到
+\[
+ P\left(e(B_2(g\gamma))-B(\gamma)\right)
+       =\Psi\left(e(M_2(g))-1\right)H(\gamma).
+\]
+这里先在二进环上取坐标，再代入有限个复线性表达式，未交换两种拓扑下的极限。
+
+两字母对应的矩阵右下角都为零，$Y$ 的左上角也为零。因此 $Y$ 后若再有字母，%
+该乘积即为零。纯 $X$ 项已全部消去，余下 $X^kY$ 的右上角为
+$T(\exp(Ts)-1)^k\exp(Ts/4)$，右乘 $\Phi(H(\gamma))$ 不改变此项。%
+提取 $s^3$ 后的三个系数由下式给出
+\[
+ \frac{384}{T^4}\coeff{s^3}T(\exp(Ts)-1)^k\exp(Ts/4)
+ =\sum_{\ell=0}^k(-1)^{k-\ell}\binom{k}{\ell}(1+4\ell)^3 .
+\]
+取 $k=1,2,3$ 依次得到 $124,480,384$，即得 \eqref{eq:score}。
+\end{proof}
+
+\newpage
+\section{非零变化量与代数独立性}\label{sec:end}
+\subsection{模 64 的计算}
+由 $p_{j+1}=A p_j$ 及路径作用与拼接相容，得到
+$C_{j+1}=D A C_j A^{-1}$。由于 $U_D=U_{C_j}=1$，$Q_A=Q_{A^{-1}}=0$，
+\[
+ Q_{C_{j+1}}=Q_D+(1+X)Q_{C_j}\pmod{X^4}.
+\]
+写 $(x_j,y_j,z_j)=(x_{C_j},y_{C_j},z_{C_j})$，
+$(a,d,f)=(x_D,y_D,z_D)$，其中 $a$ 由 \eqref{eq:odd} 知为奇数。比较系数得
+\[
+ x_{j+1}=x_j+a,\qquad y_{j+1}=y_j+x_j+d,\qquad z_{j+1}=z_j+y_j+f .
+\]
+记 $\mathcal W(u)=\sum_{j=0}^3\lambda_j u_j$。因为
+$\sum_j\lambda_j j=24$ 且 $\sum_j\lambda_j\binom j2=6$，前两式给出
+\[
+ \mathcal W(x)=16x_0+24a,\qquad
+ \mathcal W(y)=16y_0+24x_0+24d+6a\in2\Z_2 .
+\]
+第三式无需展开。由 $124\equiv-4$、$480\equiv32$、$384\equiv0\pmod{64}$ 得
+\begin{equation}\label{eq:decisive}
+ \boxed{\ \Lambda:=\sum_j\lambda_j S_{C_j}
+       \equiv-4(16x_0+24a)+32\mathcal W(y)
+       \equiv32a\equiv32\pmod{64}.\ }
+\end{equation}
+
+\subsection{证明主定理}
+令 $R=e(\rho_2(\sigma))$。因 $p_j^\sigma=C_jp_j$，由命题~\ref{prop:score} 及
+\eqref{eq:decisive} 得
+\begin{equation}\label{eq:moved}
+          L(PR)-L(P)=\frac{T^4}{384}\,e(\Lambda)\ne0.
+\end{equation}
+若 $b=q\in\Q$，则 $K$ 系数多项式 $M\mapsto L(M)+32\ii q$ 由 \eqref{eq:betti}
+在 $P$ 为零。关系传送 \eqref{eq:transfer} 迫使它在 $PR$ 也为零，与 \eqref{eq:moved}
+矛盾。同理可排除 $L(P)\in K$。
+
+现证更强的结论。由引理~\ref{lem:wind}，$\sigma$ 在 $(I/I^2)\otimes_{\Z}\Z_2$ 上的作用为恒等，亦即 $X,Y$ 的像%
+分别与自身相差次数至少为二的项。又 $p_0^\sigma=C_0p_0$，$M_2(C_0)$ 的常数项为 $1$。%
+故每个词乘 $p_0$ 的像与自身之差都严格提高词长，于是 $(R-\mathrm{Id})^5=0$。%
+从而
+\[
+       L(PR^n)=\sum_{k=0}^4\binom nk L\bigl(P(R-\mathrm{Id})^k\bigr)
+       \qquad(n\ge0)
+\]
+是 $n$ 的多项式。它在 $0,1$ 取值不同，故值域无限。由于 $\rho_2$ 是表示，
+$e(\rho_2(\sigma^n))=R^n$。令 $J(M)=(MB(p_2))_0$。%
+因 $\sigma^n$ 固定所有单位根，重复引理~\ref{lem:wind} 得 $J(PR^n)=J(P)=T/2$。
+
+若 $G\in\Q[U,V]$ 满足 $G(T/2,L(P))=0$，对 $G(J(M),L(M))$ 及 $\sigma^n$
+应用 \eqref{eq:transfer}，得
+\[
+          G\bigl(T/2,L(PR^n)\bigr)=0\qquad(n=0,1,2,\ldots).
+\]
+故 $G(T/2,V)$ 有无穷多个根，只能是零多项式。由 $\pi$ 的超越性，$T/2$ 也是超越数，
+所以 $G$ 关于 $V$ 的每个系数作为 $U$ 的多项式都为零。
+于是 $T/2,L(P)$ 在 $\Q$ 上代数独立。代数扩域不改变超越次数，%
+且 $T/2=\pi\ii$、$L(P)=-32\ii b$，除去非零代数因子便得定理~\ref{thm:main}。\hfill$\square$
+
+\newpage
+\appendix
+\section{路径定理的出处与形式化证明}\label{sec:source}
+\markboth{附录}{}
+\kw{外部输入}
+下列链接指向文献 \cite{oai} 的同一固定版本。
+\src{MixedTate/LoopD/Qual}{LoopD.DQual} 陈述比较矩阵的右作用保持底域系数的多项式关系，%
+其证明入口是 \src{Proofs/HoffmanBasis}{LoopD.DQual.assembled}。%
+该定理要求比较数据满足定性条件且伽罗瓦表示连续。对本文的普通路径，
+\src{Curves/Integrals/Frame}{CoverReadyQual} 及
+\src{Proofs/ZetaAndExponentials}{CoverReadyQual.assembled}
+给出前一条件，\src{Curves/Paths/GalMatrix}{continuous\_gal} 给出连续性。%
+这里的 \texttt{Ready False} 是库中定性版本的名称。
+
+\src{Curves/Integrals/Line}{poleDlog\_basis} 给出微分基。
+\src{Curves/Integrals/Comparison}{compGL\_betti} 和
+\src{Curves/Integrals/Piecewise}{regularWord\_eq} 将普通路径的比较矩阵坐标与迭代积分对应。
+\src{Curves/Paths/GalMatrix}{map\_gal\_proBetti} 使作用可投至 $\Z_2$，
+\src{Curves/Paths/GalRel}{galK\_rel} 和
+\src{Curves/Paths/GalRel}{GalRel.tr\_conj} 给出有限平展覆盖上的纤维共轭公式。%
+一般曲线理论的证明入口见
+\src{Proofs/CurvePeriodFoundations}{CurvePeriodFoundations}。%
+由此在 \texttt{DQual} 中取素数 $2$ 和 $e|_{\Z_2}$ 即得式 \eqref{eq:transfer}。
+
+\kw{本题的形式化}
+随文的 Lean 源码在 \texttt{Beta4} 命名空间内给出以下三个结论。
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+{\sffamily 结论} & {\sffamily 文件} & {\sffamily 定理名} \\
+\midrule
+$b\notin\Q$ & \texttt{Main.lean} & \texttt{irrational\_dirichlet\_beta\_four}\\
+$\pi,b$ 代数独立 & \texttt{Independence.lean} & \texttt{pi\_beta\_four\_independent}\\
+$b$ 超越 & \texttt{Independence.lean} & \texttt{transcendental\_dirichlet\_beta\_four}\\
+\bottomrule
+\end{tabular}
+\end{center}
+形式化证明用径向连接级数计算式 \eqref{eq:weighted}，用乘法群的联合比较固定一次周期。%
+正文分别用小圆弧极限与循环覆盖给出这两步的普通路径证明。%
+两种写法在四叶覆盖上的置换、三个词的系数及其非零加权和处一致。
+
+原工程使用 Lean 4.34.1。无理性入口的重编译记录覆盖 26 个本地模块。%
+所附内核重放日志记录了对 127\,739 项声明的检查，并接受以原实级数另写的目标。%
+代数独立性与超越性另附编译输出和公理清单。三个结论的输出均只列出
+\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。这份重放日志仅针对无理性入口。
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\markboth{附录与参考文献}{}
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+\bibitem{oai}
+{\latin OpenAI. \textit{Arithmetic tensor geometry, periods and transcendence}.
+Lean 4 sources, \href{\ghroot}{openai/math}, 2026.
+Commit \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.}
+\bibitem{goel}
+{\latin Dave Goel. \textit{Catalan's Constant and Its Cousins Are Transcendental}.
+\href{https://hexagonmath.org/2612.01631v1}{Hexagon 2612.01631v1}, 2026.}
+\bibitem{twin}
+{\latin twinheterodox. \textit{Even Dirichlet beta values and odd zeta values from paths between $-1$ and $\ii$}.
+\href{https://hexagonmath.org/2612.01661v1}{Hexagon 2612.01661v1}, 2026.}
+\bibitem{li}
+{\latin Xiang Li. \textit{Joint algebraic independence of Gamma values, prime logarithms, odd zeta and even beta values}.
+\href{https://hexagonmath.org/2612.02052v1}{Hexagon 2612.02052v1}, 2026.}
+\end{thebibliography}
+\endgroup
+\end{document}
